@@ -87,6 +87,12 @@ jobs:
                     git rm -f --ignore-unmatch -- "$path"
                   fi
                   ;;
+                MODULE.bazel.lock)
+                  # This generated lockfile can conflict across upstream releases;
+                  # keep the lockfile paired with the upstream source being merged.
+                  git checkout --theirs -- "$path"
+                  git add -- "$path"
+                  ;;
                 *)
                   echo "::error::Unresolved upstream merge conflict: $path"
                   exit 1
