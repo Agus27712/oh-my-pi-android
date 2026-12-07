@@ -154,7 +154,7 @@ fn procargs2_env(buffer: &[u8]) -> impl Iterator<Item = &[u8]> {
 }
 
 /// The value of the first `name=value` among `vars`; `None` when none sets `name`.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
 fn env_var_value<'a>(mut vars: impl Iterator<Item = &'a [u8]>, name: &[u8]) -> Option<&'a [u8]> {
 	vars.find_map(|var| var.strip_prefix(name)?.strip_prefix(b"="))
 }
