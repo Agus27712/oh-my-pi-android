@@ -234,7 +234,8 @@ export function buildCompactionV2Request(
 				}
 			: {}),
 		...(promptCacheKey ? { prompt_cache_key: promptCacheKey } : {}),
-		...(options?.tools && options.tools.length > 0 ? { tools: options.tools, tool_choice: "auto" } : {}),
+		// No `tool_choice`: an ordinary turn leaves it unset, and the shared prefix must match.
+		...(options?.tools && options.tools.length > 0 ? { tools: options.tools } : {}),
 	};
 	if (model.useResponsesLite) {
 		applyCodexResponsesLiteShape(body);
@@ -478,7 +479,6 @@ function buildCompactionV2Headers(
 		}
 		applyCodexResidencyHeader(headers, apiKey);
 		if (routingSessionId) {
-			headers[OPENAI_HEADERS.CONVERSATION_ID] = routingSessionId;
 			headers[OPENAI_HEADERS.SESSION_ID] = routingSessionId;
 			headers["x-client-request-id"] = routingSessionId;
 		}
