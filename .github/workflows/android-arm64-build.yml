@@ -30,7 +30,7 @@ jobs:
     env:
       ANDROID_NDK_VERSION: 27.2.12479018
       ANDROID_API_LEVEL: 24
-      CARGO_BUILD_JOBS: 2
+      CARGO_BUILD_JOBS: 4
       RUSTC_BOOTSTRAP: 1
     steps:
       - name: Checkout cross-checked commit
@@ -83,12 +83,19 @@ jobs:
           aarch64-linux-android${ANDROID_API_LEVEL}-clang --version
           rustup target list --installed
 
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .
+          shared-key: android-arm64-ci
+
       - name: Build N-API addon for Android ARM64
         shell: bash
         run: |
           set -euo pipefail
-          cargo build --release -p omp-natives --target aarch64-linux-android
-          ADDON="target/aarch64-linux-android/release/libpi_natives.so"
+          # Use ci profile (thin LTO, codegen-units=16) to avoid runner OOM/SIGTERM
+          cargo build --profile ci -p omp-natives --target aarch64-linux-android
+          ADDON="target/aarch64-linux-android/ci/libpi_natives.so"
           test -s "$ADDON"
           bun scripts/stamp-native-version.ts "$ADDON"
           mkdir -p dist/android-arm64
